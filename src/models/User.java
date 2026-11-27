@@ -25,6 +25,18 @@ public class User {
         this.role = role;
     }
     
+    public String getUserId(){
+        return userId;
+    }
+    
+    public String getUserName(){
+        return userName;
+    }
+    
+    public String getUserUsername(){
+        return userUsername;
+    }
+    
     public String getUserPassword(){
         return userPassword;
     }
@@ -32,10 +44,17 @@ public class User {
     public String getUserRole(){
         return role;
     }
+    
+    public void setUserName(String name){
+        this.userName = name;
+    }
+    
+    public void setUserUsername(String username){
+        this.userUsername = username;
+    }
 
-
-    public String getUserUsername() {
-        return userUsername;
+    public void setUserPassword(String password){
+        this.userPassword = password;
     }
 
     public String toFileString() {

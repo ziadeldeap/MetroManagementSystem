@@ -52,11 +52,13 @@ public class LoginFrame implements ActionListener{
        
        User authUser = FileManager.authenticate(inputUsername, inputPassword); 
        if(authUser.getUserRole().equalsIgnoreCase("ADMIN") ){
-           AdminDashboard openAdmin = new AdminDashboard();
+           Admin authAdmin = (Admin) authUser;
+           AdminDashboard adminDashboard = new AdminDashboard(authAdmin);
            frame.setVisible(false);
        }
        else if(authUser.getUserRole().equalsIgnoreCase("STAFF") ){
-           StaffDashboard openStaff = new StaffDashboard();
+           Staff authStaff = (Staff) authUser;
+           StaffDashboard staffDashboard = new StaffDashboard(authStaff);
            frame.setVisible(false);
        }
        
