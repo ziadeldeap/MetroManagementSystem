@@ -190,7 +190,7 @@ public class FileManager {
     }
 
     private static void createDefaultline() {
-        lines.add(new MetroLine("000", "default"));
+        lines.add(new MetroLine("000", "default", stations));
         saveLines();
     }
     

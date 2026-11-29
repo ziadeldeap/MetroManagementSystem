@@ -4,6 +4,8 @@
  */
 package models;
 
+import java.util.ArrayList;
+
 /**
  *
  * @author ziadeldeap
@@ -56,5 +58,16 @@ public class Station {
         }
         return new Station(data[0], data[1], data[2]);
 
+    }
+    public static Station findStationById(ArrayList<Station> availableStations, String stationId) {
+        if (availableStations == null) {
+            return null;
+        }
+        for (Station s : availableStations) {
+            if (s != null && stationId.equalsIgnoreCase(s.getStationId())) {
+                return s;
+            }
+        }
+        return null;
     }
 }
