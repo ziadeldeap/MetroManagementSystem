@@ -1,6 +1,8 @@
 
 package models;
 
+import java.util.ArrayList;
+
 public class Train {
     private String trainId;
     private int capacity;
@@ -66,5 +68,17 @@ public class Train {
     @Override
     public String toString(){
         return trainId +"("+serviceStatus+")";
+    }
+    
+    public static Train findTrainById(ArrayList<Train> availableTrains, String trainId){
+        if (availableTrains == null) {
+            return null;
+        }
+        for (Train t : availableTrains) {
+            if (t != null && trainId.equalsIgnoreCase(t.getTrainId())) {
+                return t;
+            }
+        }
+        return null;
     }
 }
