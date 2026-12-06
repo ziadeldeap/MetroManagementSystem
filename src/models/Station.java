@@ -11,17 +11,17 @@ import java.util.ArrayList;
  * @author ziadeldeap
  */
 public class Station {
-    //Attributes (تخزين بيانات المحطة)
+    
     private String stationId;
     private String name;
     private String location;
-//constructors(انشاء محطة جديدة)
+
     public Station(String stationId, String name, String location){
         this.stationId = stationId;
         this.name = name;
         this.location = location;
     }
-    //getters(قراءة البيانات)
+    
     public String getStationId(){
         return stationId;
     }
@@ -31,7 +31,7 @@ public class Station {
     public String getLocation(){
         return location;
     }
-    //setters(تعديل البيانات)
+   
     public void setStationId(String stationId){
         this.stationId =stationId;
     }
@@ -41,17 +41,17 @@ public class Station {
     public void setLocation(String location){
         this.location=location;
     }
-    // station info
-    @Override //(بتساعدني اتجنب اخطاء الكتابة و بتقول للجافا ان الداله دي باعيد تعريفهاو هي موجودة قبل كدة)
-    public String toString(){//(عرض بيانات المحطة)
+
+    @Override 
+    public String toString(){
         return stationId + "-" + name + "-" + location;
     }
-    //object to file line
-    public String toFileString(){ // (بتحول المحطة لنص للحفظ)
+
+    public String toFileString(){  
         return stationId + "|" + name + "|" + location;
     }
-    //file line to object
-    public static Station fromFileString(String line){ //(بتسترجع المحطة من النص)
+
+    public static Station fromFileString(String line){ 
         String[] data = line.split("\\|",-1);
         if (data.length !=3){
             throw new IllegalArgumentException("Invalid station data");
