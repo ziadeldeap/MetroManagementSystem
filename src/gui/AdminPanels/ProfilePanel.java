@@ -11,8 +11,7 @@ import models.Admin;
 import models.User;
 import utils.FileManager;
 
-
-public class ProfilePanel extends JPanel{
+public class ProfilePanel extends JPanel {
     JLabel nameLabel = new JLabel("Name: ");
     JTextField nameField = new JTextField("");
     JLabel userameLabel = new JLabel("Username: ");
@@ -22,10 +21,9 @@ public class ProfilePanel extends JPanel{
     JLabel passwordLabel = new JLabel("Password:");
     JTextField passwordField = new JPasswordField("");
     JButton modifyButton = new JButton("Modify");
-    
+
     public ProfilePanel(Admin admin) {
-        
-        this.setLayout(new GridLayout(5,2,10,20));
+        this.setLayout(new GridLayout(5, 2, 10, 20));
         this.add(IdLabel);
         this.add(IdField);
         this.add(nameLabel);
@@ -35,64 +33,66 @@ public class ProfilePanel extends JPanel{
         this.add(passwordLabel);
         this.add(passwordField);
         this.add(modifyButton);
-        IdField.setText(admin.getAdminId());
-        nameField.setText(admin.getAdminName());
-        usernameField.setText(admin.getAdminUsername());
-        passwordField.setText(admin.getAdminPassword());
+
+        IdField.setText(admin.getUserId());
+        nameField.setText(admin.getUserName());
+        usernameField.setText(admin.getUserUsername());
+        passwordField.setText(admin.getUserPassword());
+
         nameField.setEditable(false);
         usernameField.setEditable(false);
         passwordField.setEditable(false);
-        
+
         modifyButton.addActionListener(e -> profileActions(admin));
     }
-    
-    private void profileActions(Admin admin){
+
+    private void profileActions(Admin admin) {
         FileManager.loadUsers();
-        
-        String Id = admin.getAdminId();
-        JTextField name = new JTextField();
-        JTextField username = new JTextField();
-        JTextField password = new JTextField();
+
+        String Id = admin.getUserId();
+        JTextField name = new JTextField(admin.getUserName());
+        JTextField username = new JTextField(admin.getUserUsername());
+        JTextField password = new JTextField(admin.getUserPassword());
 
         JPanel updateProfilePanel = new JPanel(new GridLayout(0, 1, 5, 5));
         updateProfilePanel.add(new JLabel("Enter new name:"));
         updateProfilePanel.add(name);
-        name.setText(admin.getAdminName());
         updateProfilePanel.add(new JLabel("Enter new username:"));
         updateProfilePanel.add(username);
-        username.setText(admin.getAdminUsername());
         updateProfilePanel.add(new JLabel("Enter new password:"));
         updateProfilePanel.add(password);
-        password.setText(admin.getAdminPassword());
-        
-        int result = JOptionPane.showConfirmDialog(this, updateProfilePanel, 
-            "update profile",JOptionPane.OK_CANCEL_OPTION);
-        
-        if (result == JOptionPane.OK_OPTION){
+
+        int result = JOptionPane.showConfirmDialog(this, updateProfilePanel,
+                "Update Profile", JOptionPane.OK_CANCEL_OPTION);
+
+        if (result == JOptionPane.OK_OPTION) {
             String newName = name.getText().trim();
             String newUsername = username.getText().trim();
             String newPass = password.getText().trim();
-            
+
             if (newName.isEmpty() || newUsername.isEmpty() || newPass.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "fields cannot be empty", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Fields cannot be empty", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            int pos = 0;
-            for(User u : FileManager.users){
-                if(u.getUserId().equals(Id)){           
-                    User user = new Admin(Id, newName, newUsername, newPass);
-                    admin = new Admin(Id, newName, newUsername, newPass);
-                    FileManager.users.set(pos, user);
+
+            admin.setUserName(newName);
+            admin.setUserUsername(newUsername);
+            admin.setUserPassword(newPass);
+
+            for (User u : FileManager.users) {
+                if (u.getUserId().equals(Id)) {
+                    u.setUserName(newName);
+                    u.setUserUsername(newUsername);
+                    u.setUserPassword(newPass);
                     break;
                 }
-                pos++;
             }
-            
+
             nameField.setText(newName);
             usernameField.setText(newUsername);
             passwordField.setText(newPass);
+
+            FileManager.saveUsers();
         }
-        
-        FileManager.saveUsers();
     }
 }
