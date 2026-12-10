@@ -20,13 +20,13 @@ public class TripSchedule {
   
     
 //Constructor
-    public TripSchedule(String tripId, String trainId, String lineId, LocalDateTime departureTime, LocalDateTime arrivalTime, String Status) {
+    public TripSchedule(String tripId, String trainId, String lineId, LocalDateTime departureTime, LocalDateTime arrivalTime, String status) {
         this.tripId = tripId;
         this.trainId = trainId;
         this.lineId = lineId;
         this.departureTime = departureTime;
         this.arrivalTime = arrivalTime;
-        this.status = Status;
+        this.status = status;
     }
 
 //get Methods
@@ -58,9 +58,6 @@ public class TripSchedule {
     
 //set methods
 
-    public void setTripId(String tripId) {
-        this.tripId = tripId;
-    }
 
     public void setTrainId(String trainId) {
         this.trainId = trainId;
@@ -78,8 +75,8 @@ public class TripSchedule {
         this.arrivalTime = arrivalTime;
     }
 
-    public void setStatus(String Status) {
-        this.status = Status;
+    public void setStatus(String status) {
+        this.status = status;
     }
     
     

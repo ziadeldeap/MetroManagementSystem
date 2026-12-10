@@ -1,2 +1,2 @@
-A1|trialProfile|admin|123|admin
-S1|ziad|eldeap|123|staff
+A1|System Admin|admin|123|ADMIN
+S1|Metro Staff|zoz|000|STAFF
