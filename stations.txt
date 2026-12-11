@@ -1,1 +1,3 @@
-005|hell|helwan university
+6545|helwan|helwan
+123|helwan|cairo
+1234|capital universty|helwan

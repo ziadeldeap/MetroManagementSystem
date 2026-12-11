@@ -1,322 +1,429 @@
+
 package gui.AdminPanels;
 
-import gui.Dialogs;
 import javax.swing.*;
-import java.awt.*;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.*;
+import java.awt.*;
+import java.util.regex.Pattern;
 
 import models.Station;
 import utils.FileManager;
 
+public class StationsPanel extends JPanel {
 
-public class StationsPanel extends JPanel{
-    private final Color Header_Color = Color.decode("#702D45");
-    private final Color SIDEBAR_Color = Color.decode("#243D63");
-    private final Color PRIMARY_BUTTON_COLOR = Color.decode("#243D63");
-    private final Color SECONDARY_BUTTON_COLOR  = Color.decode("#E99542");
-    private final Color BACKGROUND_COLOR   = Color.decode("#F2EEE8");
-    private final Color PANEL_COLOR = Color.decode("#FFFFFF");
-    private final Color PRIMARY_TEXT_COLOR = Color.decode("#34343B");
-    private final Color SECONDARY_TEXT_COLOR = Color.decode("#777777");
+    // Colors
+    private static final Color HEADER = Color.decode("#702D45");
+    private static final Color SIDEBAR = Color.decode("#243D63");
+    private static final Color PRIMARY = Color.decode("#243D63");
+    private static final Color SECONDARY = Color.decode("#E99542");
+    private static final Color BACKGROUND = Color.decode("#F2EEE8");
+    private static final Color PANEL = Color.WHITE;
+    private static final Color TEXT = Color.decode("#34343B");
+    private static final Color SUBTEXT = Color.decode("#777777");
 
-    private JTextField idField;
-    private JTextField nameField;
-    private JTextField locationField;
-    private JTextField searchField;
-    
-    private JButton addButton;
-    private JButton updateButton;
-    private JButton deleteButton;
-    private JButton clearButton;
-
+    // Components
+    private JTextField idField, nameField, locationField, searchField;
+    private JButton addButton, updateButton, deleteButton, clearButton;
     private JTable stationsTable;
     private DefaultTableModel tableModel;
     private TableRowSorter<DefaultTableModel> sorter;
 
-     public StationsPanel() {
-
+    public StationsPanel() {
         setLayout(new BorderLayout(0, 20));
-        setBackground(BACKGROUND_COLOR);
-
+        setBackground(BACKGROUND);
         setBorder(new EmptyBorder(20, 25, 20, 25));
 
         createHeader();
         createMainContent();
-    }
-    private void createHeader(){
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(Header_Color);
-        headerPanel.setBorder(new EmptyBorder(20,25,20,25));
-        
-        JLabel titleLabel = new JLabel("Stations Management");
-        titleLabel.setFont(new Font("Segoe UI",Font.BOLD,26));
-        titleLabel.setForeground(Color.WHITE);
-        
-        JLabel subtitleLabel = new JLabel(
-                "Manage metro stations"
-        );
-        
-        subtitleLabel.setFont(new Font("Segoe UI",Font.PLAIN,14));
-        subtitleLabel.setForeground(new Color(230,220,220));
-        
-        JPanel textPanel = new JPanel();
-        textPanel.setLayout(new BoxLayout(textPanel,BoxLayout.Y_AXIS));
-        textPanel.setBackground(Header_Color);
-        
-        textPanel.add(titleLabel);
-        textPanel.add(Box.createVerticalStrut(5));
-        textPanel.add(subtitleLabel);
-        
-        headerPanel.add(textPanel,BorderLayout.WEST);
-        
-        add(headerPanel,BorderLayout.NORTH);
-        
-    }
-    
-    private void createMainContent(){
-        JPanel mainPanel = new JPanel(new BorderLayout(0,20));
-        mainPanel.setBackground(BACKGROUND_COLOR);
-        JPanel formPanel = createFormPanel();
-        JPanel tablePanel = createTablePanel();
-        
-        mainPanel.add(formPanel,BorderLayout.NORTH);
-        mainPanel.add(tablePanel,BorderLayout.CENTER);
-        
-        add(mainPanel,BorderLayout.CENTER);
+        loadStationsIntoTable();
 
+        addButton.addActionListener(e -> addStation());
+        updateButton.addActionListener(e -> updateStation());
+        deleteButton.addActionListener(e -> deleteStation());
+        clearButton.addActionListener(e -> clearFields());
+
+        stationsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) fillFieldsFromTable();
+        });
     }
-    
-    private JPanel createFormPanel(){
-        JPanel formPanel = new JPanel(new BorderLayout(0,15));
-        formPanel.setBackground(PANEL_COLOR);
-        
-        formPanel.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(new Color(225,220,215)),
-                        new EmptyBorder(20,20,20,20)
-                )
-        );
-        
-        JLabel formTitle = new JLabel("Station Information");
-        
-        formTitle.setFont(new Font("Segoe UI",Font.BOLD,18));
-        formTitle.setForeground(PRIMARY_TEXT_COLOR);
-        
-        JPanel fieldsPanel = new JPanel(new GridLayout(2,2,15,12));
-        fieldsPanel.setBackground(PANEL_COLOR);
-        
+
+    // ================= HEADER =================
+
+    private void createHeader() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(HEADER);
+        header.setBorder(new EmptyBorder(20, 25, 20, 25));
+
+        JLabel title = new JLabel("Stations Management");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        title.setForeground(Color.WHITE);
+
+        JLabel subtitle = new JLabel("Manage metro stations");
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitle.setForeground(new Color(230, 220, 220));
+
+        JPanel text = new JPanel();
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+        text.setBackground(HEADER);
+        text.add(title);
+        text.add(Box.createVerticalStrut(5));
+        text.add(subtitle);
+
+        header.add(text, BorderLayout.WEST);
+        add(header, BorderLayout.NORTH);
+    }
+
+    // ================= MAIN CONTENT =================
+
+    private void createMainContent() {
+        JPanel main = new JPanel(new BorderLayout(0, 20));
+        main.setBackground(BACKGROUND);
+
+        main.add(createFormPanel(), BorderLayout.NORTH);
+        main.add(createTablePanel(), BorderLayout.CENTER);
+
+        add(main, BorderLayout.CENTER);
+    }
+
+    // ================= FORM PANEL =================
+
+    private JPanel createFormPanel() {
+        JPanel form = createCard(new BorderLayout(0, 15));
+
+        JLabel title = new JLabel("Station Information");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setForeground(TEXT);
+
+        JPanel fields = new JPanel(new GridLayout(2, 2, 15, 12));
+        fields.setBackground(PANEL);
+
         idField = new JTextField();
         nameField = new JTextField();
         locationField = new JTextField();
-        
-        fieldsPanel.add(createInputGroup("Station ID",idField));
-        fieldsPanel.add(createInputGroup("Station Name",nameField));
-        fieldsPanel.add(createInputGroup("Location",locationField));
-        
-        JPanel buttonsPanel = new JPanel(
-            new FlowLayout(FlowLayout.LEFT,10,0) 
-        );
-        buttonsPanel.setBackground(PANEL_COLOR);
-        
-        addButton = createButton(
-                "Add Station",
-                PRIMARY_BUTTON_COLOR
-        );
-        updateButton = createButton(
-                "Update",
-                SECONDARY_BUTTON_COLOR
-        );
-        deleteButton = createButton(
-                "Delete",
-                Header_Color
-        );
-        clearButton = createButton(
-                "Clear",
-                SIDEBAR_Color
-        );
-        
-        buttonsPanel.add(addButton);
-        buttonsPanel.add(updateButton);
-        buttonsPanel.add(deleteButton);
-        buttonsPanel.add(clearButton);
-        
-        JPanel centerPanel = new JPanel(new BorderLayout(0,15));
-        centerPanel.setBackground(PANEL_COLOR);
-        
-        centerPanel.add(fieldsPanel,BorderLayout.CENTER);
-        centerPanel.add(buttonsPanel, BorderLayout.SOUTH);
-        
-        formPanel.add(formTitle,BorderLayout.NORTH);
-        formPanel.add(centerPanel,BorderLayout.CENTER);
-        
-        return formPanel;
+
+        fields.add(createInputGroup("Station ID", idField));
+        fields.add(createInputGroup("Station Name", nameField));
+        fields.add(createInputGroup("Location", locationField));
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        buttons.setBackground(PANEL);
+
+        addButton = createButton("Add Station", PRIMARY);
+        updateButton = createButton("Update", SECONDARY);
+        deleteButton = createButton("Delete", HEADER);
+        clearButton = createButton("Clear", SIDEBAR);
+
+        buttons.add(addButton);
+        buttons.add(updateButton);
+        buttons.add(deleteButton);
+        buttons.add(clearButton);
+
+        JPanel center = new JPanel(new BorderLayout(0, 15));
+        center.setBackground(PANEL);
+        center.add(fields, BorderLayout.CENTER);
+        center.add(buttons, BorderLayout.SOUTH);
+
+        form.add(title, BorderLayout.NORTH);
+        form.add(center, BorderLayout.CENTER);
+
+        return form;
     }
-    
-    private JPanel createInputGroup(String LabelText,JTextField textField){
-        JPanel panel = new JPanel(new BorderLayout(0,7));
-        panel.setBackground(PANEL_COLOR);
-        JLabel label = new JLabel(LabelText);
-        
-        label.setFont(new Font("Segoe UI",Font.BOLD,13));
-        label.setForeground(SECONDARY_TEXT_COLOR);
-        
-        textField.setFont(new Font("Segoe UI",Font.PLAIN,14));
-        textField.setPreferredSize(new Dimension(150,35));
-        
-        textField.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                new Color(215,210,205)
-                        ),
-                        new EmptyBorder(5,10,5,10)
-                )
-        );
-        
-        textField.setBackground(BACKGROUND_COLOR);
-        textField.setForeground(PRIMARY_TEXT_COLOR);
-        
-        panel.add(label,BorderLayout.NORTH);
-        panel.add(textField,BorderLayout.CENTER);
-        
+
+    // ================= INPUT GROUP =================
+
+    private JPanel createInputGroup(String text, JTextField field) {
+        JPanel panel = new JPanel(new BorderLayout(0, 7));
+        panel.setBackground(PANEL);
+
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        label.setForeground(SUBTEXT);
+
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        field.setPreferredSize(new Dimension(150, 35));
+        field.setBackground(BACKGROUND);
+        field.setForeground(TEXT);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(215, 210, 205)),
+                new EmptyBorder(5, 10, 5, 10)
+        ));
+
+        panel.add(label, BorderLayout.NORTH);
+        panel.add(field, BorderLayout.CENTER);
+
         return panel;
     }
-    
-    private JButton createButton(
-            String text,
-            Color color
-    ){
+
+    // ================= BUTTON =================
+
+    private JButton createButton(String text, Color color) {
         JButton button = new JButton(text);
-        button.setFont(new Font("Segoe UI",Font.BOLD,13));
+        button.setFont(new Font("Segoe UI", Font.BOLD, 13));
         button.setForeground(Color.WHITE);
         button.setBackground(color);
-        
         button.setFocusPainted(false);
         button.setBorderPainted(false);
-        button.setCursor(Cursor.HAND_CURSOR);
-        
-        button.setPreferredSize(new Dimension(125,38));
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setPreferredSize(new Dimension(125, 38));
+
         return button;
     }
-    
-    private JPanel createTablePanel(){
-        JPanel tablePanel = new JPanel(new BorderLayout(0,15));
-        
-        tablePanel.setBackground(PANEL_COLOR);
-        tablePanel.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                new Color(225,220,215)
-                        ),
-                        new EmptyBorder(20,20,20,20)
-                )
-        );
-        JLabel tableTitle = new JLabel("All Stations");
-        tableTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        tableTitle.setForeground(PRIMARY_TEXT_COLOR);
-        
-        // search field
-        
+
+    // ================= TABLE PANEL =================
+
+    private JPanel createTablePanel() {
+        JPanel panel = createCard(new BorderLayout(0, 15));
+
+        JLabel title = new JLabel("All Stations");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setForeground(TEXT);
+
         searchField = new JTextField();
         searchField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        searchField.setPreferredSize(new Dimension(220,35));
-        searchField.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(
-                                new Color(215,210,205)
-                                ),
-                        new EmptyBorder(5,10,5,10)
-                )
-        );
-// table model
+        searchField.setPreferredSize(new Dimension(220, 35));
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(215, 210, 205)),
+                new EmptyBorder(5, 10, 5, 10)
+        ));
+
         tableModel = new DefaultTableModel(
-                new String[]{
-                    "Station ID",
-                    "Station Name",
-                    "Location"
-                },0
-        ){
+                new String[]{"Station ID", "Station Name", "Location"}, 0
+        ) {
             @Override
-            public boolean isCellEditable(int row, int column){
+            public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
-        
+
         stationsTable = new JTable(tableModel);
-        stationsTable.setFont(
-                new Font("Segoe UI",Font.PLAIN,13)
-        );
+        stationsTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         stationsTable.setRowHeight(35);
         stationsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         stationsTable.setShowGrid(false);
-        stationsTable.setIntercellSpacing(new Dimension(0,0));
-        stationsTable.getTableHeader().setForeground(Color.WHITE);
-        stationsTable.getTableHeader().setFont(new Font("Segoe UI",Font.BOLD,13));
-        stationsTable.getTableHeader().setPreferredSize(new Dimension(0,40));
-        
-        // table sorter
+        stationsTable.setIntercellSpacing(new Dimension(0, 0));
+        stationsTable.setBackground(PANEL);
+        stationsTable.setForeground(TEXT);
+        stationsTable.setSelectionBackground(new Color(230, 220, 220));
+        stationsTable.setSelectionForeground(TEXT);
+        stationsTable.setFillsViewportHeight(true);
+
+        // Table header
+        JTableHeader header = stationsTable.getTableHeader();
+        header.setPreferredSize(new Dimension(0, 40));
+        header.setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table, Object value, boolean selected,
+                    boolean focus, int row, int column) {
+
+                JLabel label = (JLabel) super.getTableCellRendererComponent(
+                        table, value, selected, focus, row, column);
+
+                label.setBackground(PRIMARY);
+                label.setForeground(Color.WHITE);
+                label.setFont(new Font("Segoe UI", Font.BOLD, 13));
+                label.setHorizontalAlignment(SwingConstants.CENTER);
+                label.setOpaque(true);
+
+                return label;
+            }
+        });
+
+        // Sorting and searching
         sorter = new TableRowSorter<>(tableModel);
-        
         stationsTable.setRowSorter(sorter);
-        
-        //search filter
-        searchField.getDocument().addDocumentListener(
-                new DocumentListener(){
-                    private void filterTable(){
-                        String text = searchField.getText().trim();
-                        if (text.isEmpty()) {
-                            sorter.setRowFilter(null);
-                        } else {
-                            sorter.setRowFilter(
-                                RowFilter.regexFilter(
-                                    "(?i)" + java.util.regex.Pattern.quote(text)
-                            )
-                    );
-                        }
-                    }
-                
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                filterTable();
+
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            private void filter() {
+                String value = searchField.getText().trim();
+
+                sorter.setRowFilter(value.isEmpty() ? null :
+                        RowFilter.regexFilter(
+                                "(?i)" + Pattern.quote(value)));
             }
 
             @Override
-            public void removeUpdate(DocumentEvent e) {
-                filterTable();
-            }
+            public void insertUpdate(DocumentEvent e) { filter(); }
 
             @Override
-            public void changedUpdate(DocumentEvent e) {
-                filterTable();
-            }
-                
-});
-    JScrollPane scrollPane = new JScrollPane(stationsTable);
+            public void removeUpdate(DocumentEvent e) { filter(); }
 
-        scrollPane.setBorder(
-                BorderFactory.createEmptyBorder()
-        );
+            @Override
+            public void changedUpdate(DocumentEvent e) { filter(); }
+        });
 
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBackground(PANEL);
+        top.add(title, BorderLayout.WEST);
+        top.add(searchField, BorderLayout.EAST);
 
-        JPanel topPanel = new JPanel(new BorderLayout());
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(new JScrollPane(stationsTable), BorderLayout.CENTER);
 
-        topPanel.setBackground(PANEL_COLOR);
-
-        topPanel.add(tableTitle, BorderLayout.WEST);
-        topPanel.add(searchField, BorderLayout.EAST);
-
-
-        tablePanel.add(topPanel, BorderLayout.NORTH);
-        tablePanel.add(scrollPane, BorderLayout.CENTER);
-
-        return tablePanel;
+        return panel;
     }
 
+    // ================= REUSABLE CARD =================
 
+    private JPanel createCard(LayoutManager layout) {
+        JPanel panel = new JPanel(layout);
+        panel.setBackground(PANEL);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(225, 220, 215)),
+                new EmptyBorder(20, 20, 20, 20)
+        ));
+        return panel;
+    }
 
+    // ================= MESSAGES =================
 
- }
+    private void showMessage(String message, String title, int type) {
+        JOptionPane.showMessageDialog(this, message, title, type);
+    }
 
+    // ================= LOAD STATIONS =================
+
+    private void loadStationsIntoTable() {
+        FileManager.loadStations();
+        tableModel.setRowCount(0);
+
+        for (Station s : FileManager.stations) {
+            tableModel.addRow(new Object[]{
+                s.getStationId(), s.getName(), s.getLocation()
+            });
+        }
+    }
+
+    // ================= CLEAR FIELDS =================
+
+    private void clearFields() {
+        idField.setText("");
+        nameField.setText("");
+        locationField.setText("");
+        stationsTable.clearSelection();
+    }
+
+    // ================= ADD STATION =================
+
+    private void addStation() {
+        String id = idField.getText().trim();
+        String name = nameField.getText().trim();
+        String location = locationField.getText().trim();
+
+        if (id.isEmpty() || name.isEmpty() || location.isEmpty()) {
+            showMessage("Please fill in all fields!", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        FileManager.loadStations();
+
+        if (Station.findStationById(FileManager.stations, id) != null) {
+            showMessage("Station ID already exists!", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        FileManager.stations.add(new Station(id, name, location));
+        FileManager.saveStations();
+        loadStationsIntoTable();
+        clearFields();
+
+        showMessage("Station added successfully!", "Success",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // ================= UPDATE STATION =================
+
+    private void updateStation() {
+        String id = idField.getText().trim();
+        String name = nameField.getText().trim();
+        String location = locationField.getText().trim();
+
+        if (id.isEmpty() || name.isEmpty() || location.isEmpty()) {
+            showMessage("Please select a station and fill in all fields!",
+                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        FileManager.loadStations();
+
+        Station existing = Station.findStationById(FileManager.stations, id);
+
+        if (existing == null) {
+            showMessage("Station ID not found!", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int result = JOptionPane.showConfirmDialog(
+                this, "Are you sure you want to update this station?",
+                "Confirm Update", JOptionPane.YES_NO_OPTION);
+
+        if (result != JOptionPane.YES_OPTION) return;
+
+        int index = FileManager.stations.indexOf(existing);
+        FileManager.stations.set(index, new Station(id, name, location));
+
+        FileManager.saveStations();
+        loadStationsIntoTable();
+        clearFields();
+
+        showMessage("Station updated successfully!", "Success",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // ================= DELETE STATION =================
+
+    private void deleteStation() {
+        String id = idField.getText().trim();
+
+        if (id.isEmpty()) {
+            showMessage("Please select a station to delete!",
+                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        FileManager.loadStations();
+
+        Station existing = Station.findStationById(FileManager.stations, id);
+
+        if (existing == null) {
+            showMessage("Station ID not found!", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int result = JOptionPane.showConfirmDialog(
+                this, "Are you sure you want to delete station: " + id + "?",
+                "Confirm Delete", JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+        if (result != JOptionPane.YES_OPTION) return;
+
+        FileManager.stations.remove(existing);
+        FileManager.saveStations();
+        loadStationsIntoTable();
+        clearFields();
+
+        showMessage("Station deleted successfully!", "Success",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // ================= TABLE SELECTION =================
+
+    private void fillFieldsFromTable() {
+        int selected = stationsTable.getSelectedRow();
+
+        if (selected == -1) return;
+
+        int row = stationsTable.convertRowIndexToModel(selected);
+
+        idField.setText(tableModel.getValueAt(row, 0).toString());
+        nameField.setText(tableModel.getValueAt(row, 1).toString());
+        locationField.setText(tableModel.getValueAt(row, 2).toString());
+    }
+}
