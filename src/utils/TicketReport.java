@@ -6,18 +6,14 @@ import models.Ticket;
 
 public class TicketReport extends Reports {
     private ArrayList<Ticket> allTickets;
-    private ArrayList<String> journeys;
-    private ArrayList<Integer> counts;
+    private ArrayList<String> journeys = new ArrayList<>();
+    private ArrayList<Integer> counts = new ArrayList<>();
     private int totalSoldTickets;
     private int totalRefundTickets;
 
     public TicketReport(Admin admin, ArrayList<Ticket> allTickets) {
         super("Tickets Sales Report", admin);
         this.allTickets = allTickets;
-        this.journeys = new ArrayList<>();
-        this.counts = new ArrayList<>();
-        this.totalSoldTickets = 0;
-        this.totalRefundTickets = 0;
     }
 
     @Override
@@ -30,6 +26,7 @@ public class TicketReport extends Reports {
         if (allTickets == null) {
             return;
         }
+
         for (Ticket ticket : allTickets) {
             if (ticket.getStatus() == Ticket.TicketStatus.REFUNDED) {
                 totalRefundTickets++;
@@ -37,8 +34,8 @@ public class TicketReport extends Reports {
             }
 
             String journey = ticket.getStart() + " -> " + ticket.getDestination();
-            if (journeys.contains(journey)) {
-                int index = journeys.indexOf(journey);
+            int index = journeys.indexOf(journey);
+            if (index >= 0) {
                 counts.set(index, counts.get(index) + 1);
             } else {
                 journeys.add(journey);
@@ -50,35 +47,26 @@ public class TicketReport extends Reports {
 
     @Override
     public String formatAsText() {
-        String text = buildHeader();
-        text += "Tickets Sold Per Journey:\n"
-              + "------------------------------------------\n";
+        StringBuilder text = new StringBuilder(buildHeader());
+        text.append("Tickets Sold Per Journey:\n")
+                .append("------------------------------------------\n");
+
         if (journeys.isEmpty()) {
-            text += "No Sold Tickets Found.\n";
+            text.append("No Sold Tickets Found.\n");
         } else {
             for (int i = 0; i < journeys.size(); i++) {
-                text += journeys.get(i) + " : " + counts.get(i) + " tickets\n";
+                text.append(journeys.get(i)).append(" : ").append(counts.get(i)).append(" tickets\n");
             }
         }
-        text += "------------------------------------------\n"
-              + "Total Sold Tickets  : " + totalSoldTickets + "\n"
-              + "Refunded            : " + totalRefundTickets + "\n";
-        return text;
+
+        text.append("------------------------------------------\n")
+                .append("Total Sold Tickets  : ").append(totalSoldTickets).append("\n")
+                .append("Refunded            : ").append(totalRefundTickets).append("\n");
+        return text.toString();
     }
 
-    public ArrayList<String> getJourneys() {
-        return journeys;
-    }
-
-    public ArrayList<Integer> getCounts() {
-        return counts;
-    }
-
-    public int getTotalSoldTickets() {
-        return totalSoldTickets;
-    }
-
-    public int getTotalRefundTickets() {
-        return totalRefundTickets;
-    }
+    public ArrayList<String> getJourneys() { return journeys; }
+    public ArrayList<Integer> getCounts() { return counts; }
+    public int getTotalSoldTickets() { return totalSoldTickets; }
+    public int getTotalRefundTickets() { return totalRefundTickets; }
 }

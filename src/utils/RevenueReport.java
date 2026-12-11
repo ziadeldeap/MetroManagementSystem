@@ -6,13 +6,12 @@ import models.Admin;
 import models.Ticket;
 
 public class RevenueReport extends Reports {
-
     private ArrayList<Ticket> allTickets;
     private LocalDate startDate;
     private LocalDate endDate;
-    private ArrayList<String> ticketTypes;
-    private ArrayList<Integer> typeCounts;
-    private ArrayList<Double> typeRevenues;
+    private ArrayList<String> ticketTypes = new ArrayList<>();
+    private ArrayList<Integer> typeCounts = new ArrayList<>();
+    private ArrayList<Double> typeRevenues = new ArrayList<>();
     private double totalRevenue;
     private double refundedAmount;
 
@@ -21,11 +20,6 @@ public class RevenueReport extends Reports {
         this.allTickets = allTickets;
         this.startDate = startDate;
         this.endDate = endDate;
-        this.ticketTypes = new ArrayList<>();
-        this.typeCounts = new ArrayList<>();
-        this.typeRevenues = new ArrayList<>();
-        this.totalRevenue = 0.0;
-        this.refundedAmount = 0.0;
     }
 
     @Override
@@ -33,8 +27,8 @@ public class RevenueReport extends Reports {
         ticketTypes.clear();
         typeCounts.clear();
         typeRevenues.clear();
-        this.totalRevenue = 0.0;
-        this.refundedAmount = 0.0;
+        totalRevenue = 0.0;
+        refundedAmount = 0.0;
 
         if (allTickets == null) {
             return;
@@ -55,73 +49,51 @@ public class RevenueReport extends Reports {
                 continue;
             }
 
-            String type = ticket.getTypeName();
-            if (ticketTypes.contains(type)) {
-                int index = ticketTypes.indexOf(type);
+            int index = ticketTypes.indexOf(ticket.getTypeName());
+            if (index >= 0) {
                 typeCounts.set(index, typeCounts.get(index) + 1);
                 typeRevenues.set(index, typeRevenues.get(index) + price);
             } else {
-                ticketTypes.add(type);
+                ticketTypes.add(ticket.getTypeName());
                 typeCounts.add(1);
                 typeRevenues.add(price);
             }
-
             totalRevenue += price;
         }
     }
 
     @Override
     public String formatAsText() {
-        String text = buildHeader();
+        StringBuilder text = new StringBuilder(buildHeader());
         String fromText = (startDate != null) ? startDate.toString() : "All";
         String toText = (endDate != null) ? endDate.toString() : "All";
 
-        text += "Period: From " + fromText + " To " + toText + "\n"
-              + "------------------------------------------\n"
-              + "Revenue By Ticket Type:\n"
-              + "------------------------------------------\n";
+        text.append("Period: From ").append(fromText).append(" To ").append(toText).append("\n")
+                .append("------------------------------------------\n")
+                .append("Revenue By Ticket Type:\n")
+                .append("------------------------------------------\n");
 
         if (ticketTypes.isEmpty()) {
-            text += "No revenue recorded in this period.\n";
+            text.append("No revenue recorded in this period.\n");
         } else {
             for (int i = 0; i < ticketTypes.size(); i++) {
-                text += ticketTypes.get(i)
-                      + " (" + typeCounts.get(i) + " tickets) : "
-                      + typeRevenues.get(i) + " EGP\n";
+                text.append(ticketTypes.get(i))
+                        .append(" (").append(typeCounts.get(i)).append(" tickets) : ")
+                        .append(typeRevenues.get(i)).append(" EGP\n");
             }
         }
 
-        text += "------------------------------------------\n"
-              + "Total Revenue       : " + totalRevenue + " EGP\n"
-              + "Refunded (Excluded) : " + refundedAmount + " EGP\n";
-        return text;
+        text.append("------------------------------------------\n")
+                .append("Total Revenue       : ").append(totalRevenue).append(" EGP\n")
+                .append("Refunded (Excluded) : ").append(refundedAmount).append(" EGP\n");
+        return text.toString();
     }
 
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public ArrayList<String> getTicketTypes() {
-        return ticketTypes;
-    }
-
-    public ArrayList<Integer> getTypeCounts() {
-        return typeCounts;
-    }
-
-    public ArrayList<Double> getTypeRevenues() {
-        return typeRevenues;
-    }
-
-    public double getTotalRevenue() {
-        return totalRevenue;
-    }
-
-    public double getRefundedAmount() {
-        return refundedAmount;
-    }
+    public LocalDate getStartDate() { return startDate; }
+    public LocalDate getEndDate() { return endDate; }
+    public ArrayList<String> getTicketTypes() { return ticketTypes; }
+    public ArrayList<Integer> getTypeCounts() { return typeCounts; }
+    public ArrayList<Double> getTypeRevenues() { return typeRevenues; }
+    public double getTotalRevenue() { return totalRevenue; }
+    public double getRefundedAmount() { return refundedAmount; }
 }

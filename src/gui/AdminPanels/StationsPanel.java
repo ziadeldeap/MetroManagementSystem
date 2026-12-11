@@ -1,5 +1,6 @@
 package gui.AdminPanels;
 
+import gui.Dialogs;
 import javax.swing.*;
 import java.awt.*;
 import javax.swing.table.DefaultTableModel;
@@ -10,6 +11,7 @@ import javax.swing.event.DocumentListener;
 
 import models.Station;
 import utils.FileManager;
+
 
 public class StationsPanel extends JPanel{
     private final Color Header_Color = Color.decode("#702D45");

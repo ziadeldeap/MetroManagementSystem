@@ -7,20 +7,19 @@ import models.Admin;
 import models.TripSchedule;
 
 public class TripReport extends Reports {
-
     private ArrayList<TripSchedule> allTrips;
-    private ArrayList<TripSchedule> filteredTrips;
+    private ArrayList<TripSchedule> filteredTrips = new ArrayList<>();
     private LocalDate filterDate;
     private String filterLineId;
     private String filterStatus;
 
-    public TripReport(Admin admin, ArrayList<TripSchedule> allTrips, LocalDate filterDate, String filterLineId, String filterStatus) {
+    public TripReport(Admin admin, ArrayList<TripSchedule> allTrips,
+                      LocalDate filterDate, String filterLineId, String filterStatus) {
         super("Trip Schedule Report", admin);
         this.allTrips = allTrips;
         this.filterDate = filterDate;
         this.filterLineId = filterLineId;
         this.filterStatus = filterStatus;
-        this.filteredTrips = new ArrayList<>();
     }
 
     @Override
@@ -31,55 +30,53 @@ public class TripReport extends Reports {
         }
 
         for (TripSchedule trip : allTrips) {
-            if (filterDate != null) {
-                if (trip.getDepartureTime() == null || !trip.getDepartureTime().toLocalDate().equals(filterDate)) {
-                    continue;
-                }
+            if (filterDate != null
+                    && (trip.getDepartureTime() == null || !trip.getDepartureTime().toLocalDate().equals(filterDate))) {
+                continue;
             }
-            if (filterLineId != null && !filterLineId.isEmpty() && !filterLineId.equalsIgnoreCase("All")) {
-                if (trip.getLineId() == null || !trip.getLineId().equalsIgnoreCase(filterLineId)) {
-                    continue;
-                }
+            if (isSet(filterLineId)
+                    && (trip.getLineId() == null || !trip.getLineId().equalsIgnoreCase(filterLineId))) {
+                continue;
             }
-            if (filterStatus != null && !filterStatus.isEmpty() && !filterStatus.equalsIgnoreCase("All")) {
-                if (trip.getStatus() == null || !trip.getStatus().equalsIgnoreCase(filterStatus)) {
-                    continue;
-                }
+            if (isSet(filterStatus)
+                    && (trip.getStatus() == null || !trip.getStatus().equalsIgnoreCase(filterStatus))) {
+                continue;
             }
             filteredTrips.add(trip);
         }
     }
 
+    // A filter counts as set when it is a real value, not empty and not "All".
+    private boolean isSet(String filter) {
+        return filter != null && !filter.isEmpty() && !filter.equalsIgnoreCase("All");
+    }
+
     @Override
     public String formatAsText() {
-        String text = buildHeader();
-        String dateText = (filterDate != null) ? filterDate.toString() : "All";
-        String lineText = (filterLineId != null && !filterLineId.isEmpty()) ? filterLineId : "All";
-        String statusText = (filterStatus != null && !filterStatus.isEmpty()) ? filterStatus : "All";
-        text += "Date: " + dateText
-              + " | Line: " + lineText
-              + " | Status: " + statusText + "\n"
-              + "------------------------------------------------\n";
+        StringBuilder text = new StringBuilder(buildHeader());
+        text.append("Date: ").append(filterDate != null ? filterDate.toString() : "All")
+                .append(" | Line: ").append(filterLineId == null || filterLineId.isEmpty() ? "All" : filterLineId)
+                .append(" | Status: ").append(filterStatus == null || filterStatus.isEmpty() ? "All" : filterStatus)
+                .append("\n------------------------------------------------\n");
 
         if (filteredTrips.isEmpty()) {
-            text += "No trips found.\n";
+            text.append("No trips found.\n");
         } else {
             DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
             for (TripSchedule t : filteredTrips) {
-                text += "Trip ID: " + t.getTripId()
-                      + " | Line: " + t.getLineId()
-                      + " | Train: " + t.getTrainId() + "\n"
-                      + "   Departure: " + t.getDepartureTime().format(timeFmt)
-                      + " | Arrival: " + t.getArrivalTime().format(timeFmt)
-                      + " | Status: " + t.getStatus() + "\n"
-                      + "------------------------------------------------\n";
+                text.append("Trip ID: ").append(t.getTripId())
+                        .append(" | Line: ").append(t.getLineId())
+                        .append(" | Train: ").append(t.getTrainId()).append("\n")
+                        .append("   Departure: ").append(t.getDepartureTime().format(timeFmt))
+                        .append(" | Arrival: ").append(t.getArrivalTime().format(timeFmt))
+                        .append(" | Status: ").append(t.getStatus()).append("\n")
+                        .append("------------------------------------------------\n");
             }
         }
-        text += "Total Trips: " + filteredTrips.size() + "\n";
-        return text;
+
+        text.append("Total Trips: ").append(filteredTrips.size()).append("\n");
+        return text.toString();
     }
 
-    public ArrayList<TripSchedule> getFilteredTrips() {
-        return filteredTrips;
-    }
+    public ArrayList<TripSchedule> getFilteredTrips() { return filteredTrips; }
 }
