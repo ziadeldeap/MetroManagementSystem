@@ -5,6 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="12aacbdb-6e49-4877-b79e-0ed1cf4f2b00" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/gui/Dialogs.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/gui/AdminDashboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminDashboard.java" afterDir="false" />
