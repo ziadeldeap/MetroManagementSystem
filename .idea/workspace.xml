@@ -5,10 +5,35 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="12aacbdb-6e49-4877-b79e-0ed1cf4f2b00" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/gui/Dialogs.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/.Ticket.java.swp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/AdminDashboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminDashboard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/AdminPanels/MetroLinesPanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminPanels/MetroLinesPanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/AdminPanels/ProfilePanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminPanels/ProfilePanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/AdminPanels/ReportsPanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminPanels/ReportsPanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/AdminPanels/StationsPanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminPanels/StationsPanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/AdminPanels/TrainsPanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminPanels/TrainsPanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/LoginFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/LoginFrame.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/StaffDashboard.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/StaffDashboard.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/StaffPanels/SchedulePanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/StaffPanels/SchedulePanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/StaffPanels/StaffProfilePanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/StaffPanels/StaffProfilePanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/gui/StaffPanels/TicketPanel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/StaffPanels/TicketPanel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/metro/main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/metro/main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/Admin.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/Admin.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/MetroLine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/MetroLine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/Staff.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/Staff.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/Station.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/Station.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/models/Ticket.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/Ticket.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/Train.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/Train.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/TripSchedule.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/TripSchedule.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/FileManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/FileManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/ReportManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/ReportManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/Reports.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/Reports.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/RevenueReport.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/RevenueReport.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/TicketReport.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/TicketReport.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/TripReport.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/TripReport.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,23 +52,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.190460925262868" />
-      <entry key="MS500" value="2.32968637822846" />
-      <entry key="S2" value="4.252305800495659" />
-      <entry key="S5" value="5.1713889724872635" />
-      <entry key="S10" value="5.55991849148032" />
-      <entry key="S30" value="5.874099729990992" />
-      <entry key="S60" value="6.781449235877027" />
-      <entry key="M2" value="11.553685458005496" />
-      <entry key="M5" value="33.56586505340332" />
-      <entry key="M10" value="64.82020188426031" />
-      <entry key="M15" value="84.21762899727128" />
-      <entry key="M30" value="111.68573641542173" />
-      <entry key="H1" value="129.56223976596397" />
-      <entry key="H2" value="139.79153041132486" />
-      <entry key="H4" value="145.26730914607205" />
-      <entry key="D1" value="150.0261707571657" />
-      <entry key="W1" value="150.86042418055246" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.000000000000304" />
+      <entry key="S5" value="1.0000549040333442" />
+      <entry key="S10" value="1.0372456911854524" />
+      <entry key="S30" value="4.104676934472629" />
+      <entry key="S60" value="10.72870816931816" />
+      <entry key="M2" value="20.653918623732366" />
+      <entry key="M5" value="45.94012098129545" />
+      <entry key="M10" value="79.18252403878867" />
+      <entry key="M15" value="100.19632703386232" />
+      <entry key="M30" value="130.53398345113368" />
+      <entry key="H1" value="150.6118894623381" />
+      <entry key="H2" value="162.2087060321228" />
+      <entry key="H4" value="168.44701265386198" />
+      <entry key="D1" value="173.88526435915253" />
+      <entry key="W1" value="174.8401896665397" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -65,23 +90,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.1412862517222895" />
-      <entry key="MS500" value="2.301408629198495" />
-      <entry key="S2" value="4.238189835607159" />
-      <entry key="S5" value="5.164536851403565" />
-      <entry key="S10" value="5.556244534352668" />
-      <entry key="S30" value="5.872800568296219" />
-      <entry key="S60" value="6.780591861808091" />
-      <entry key="M2" value="11.552756570448881" />
-      <entry key="M5" value="33.56479731398204" />
-      <entry key="M10" value="64.81923333107595" />
-      <entry key="M15" value="84.2168076096271" />
-      <entry key="M30" value="111.68520208645104" />
-      <entry key="H1" value="129.5619324573878" />
-      <entry key="H2" value="139.7913652759574" />
-      <entry key="H4" value="145.2672235055645" />
-      <entry key="D1" value="150.0261560386485" />
-      <entry key="W1" value="150.86042206675984" />
+      <entry key="MS100" value="0.021050524638526406" />
+      <entry key="MS500" value="0.4620112862234117" />
+      <entry key="S2" value="0.8244477672684056" />
+      <entry key="S5" value="0.925743945504947" />
+      <entry key="S10" value="0.9992987320817809" />
+      <entry key="S30" value="4.09018589089468" />
+      <entry key="S60" value="10.719752065553648" />
+      <entry key="M2" value="20.64825472530179" />
+      <entry key="M5" value="45.93692592963818" />
+      <entry key="M10" value="79.18042734314831" />
+      <entry key="M15" value="100.19472946960063" />
+      <entry key="M30" value="130.53304311842" />
+      <entry key="H1" value="150.61137291232293" />
+      <entry key="H2" value="162.20843441215843" />
+      <entry key="H4" value="168.44687326033403" />
+      <entry key="D1" value="173.88524060670755" />
+      <entry key="W1" value="174.84018626029032" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -93,29 +118,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "feature/tickets-and-reports",
-    "kotlin-language-version-configured": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/tickets-and-reports&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.353" />
-        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-IU-263.7307.353" />
+        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
       </set>
     </attachedChunks>
   </component>

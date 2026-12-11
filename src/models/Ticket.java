@@ -1,8 +1,11 @@
-
 package models;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
+
 public abstract class Ticket {
     public enum TicketStatus { ACTIVE, USED, EXPIRED, REFUNDED }
+
     private static int nextId = 1000;
     private int id;
     private String tripId;
@@ -12,7 +15,7 @@ public abstract class Ticket {
     private LocalDate issueDate;
     private TicketStatus status;
 
-    /** Protected so only this class and its subclasses can call it. */
+    // Only this class and its subclasses create tickets, so every ticket gets an Id.
     protected Ticket(String start, String destination, int stations) {
         this.id = nextId++;
         this.tripId = "TRP-" + id;
@@ -24,46 +27,40 @@ public abstract class Ticket {
     }
 
     public abstract double getPrice();
+
     public abstract String getTypeName();
 
     public boolean isValid(String exitStation) {
         return status == TicketStatus.ACTIVE && destination.equals(exitStation);
     }
 
-    /** Uses the ticket: sets status to USED if valid. */
     public boolean consumeRide(String exitStation) {
         if (!isValid(exitStation)) return false;
         status = TicketStatus.USED;
         return true;
     }
 
-    /** Cancels an active ticket and marks it REFUNDED. */
     public boolean cancelAndRefund() {
         if (status != TicketStatus.ACTIVE) return false;
         status = TicketStatus.REFUNDED;
         return true;
     }
 
-    /** Picks the right subclass based on the number of stations. */
+    // Picks the right subclass from the number of stations travelled.
     public static Ticket issue(String start, String destination, int stations) {
-        if (stations > 0 && stations <= 9)
-            return new OneLineTicket(start, destination, stations);
-        if (stations >= 10 && stations <= 16)
-            return new TwoLinesTicket(start, destination, stations);
-        if (stations >= 17 && stations <= 23)
-            return new ThreeLinesTicket(start, destination, stations);
-        if (stations >= 24 && stations <= 39)
-            return new FourLinesTicket(start, destination, stations);
+        if (stations > 0 && stations <= 9) return new OneLineTicket(start, destination, stations);
+        if (stations >= 10 && stations <= 16) return new TwoLinesTicket(start, destination, stations);
+        if (stations >= 17 && stations <= 23) return new ThreeLinesTicket(start, destination, stations);
+        if (stations >= 24 && stations <= 39) return new FourLinesTicket(start, destination, stations);
 
         throw new IllegalArgumentException("Invalid stations: " + stations);
     }
-    /** Saves the ticket as one comma-separated line. */
+
     public String toFileString() {
         return String.join(",", String.valueOf(id), tripId, start,
                 destination, String.valueOf(stations), issueDate.toString(), status.name());
     }
 
-    /** Rebuilds a ticket from a line written by toFileString(). */
     public static Ticket fromFileString(String line) {
         String[] p = line.split(",");
         Ticket t = issue(p[2], p[3], Integer.parseInt(p[4]));
@@ -71,7 +68,19 @@ public abstract class Ticket {
         return t;
     }
 
-    /** Overwrites the generated values with the saved ones. */
+    public static Ticket findTicketById(ArrayList<Ticket> availableTickets, int id) {
+        if (availableTickets == null) {
+            return null;
+        }
+        for (Ticket t : availableTickets) {
+            if (t != null && t.getId() == id) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    // Puts back the values that were saved, and keeps new Ids above them.
     private void restore(int id, String tripId, LocalDate issueDate, TicketStatus status) {
         this.id = id;
         this.tripId = tripId;
@@ -95,7 +104,7 @@ public abstract class Ticket {
     }
 }
 
-// the price depends on the number of lines
+// The price depends on the number of lines travelled.
 class OneLineTicket extends Ticket {
     OneLineTicket(String s, String d, int n) { super(s, d, n); }
     @Override public double getPrice() { return 10.0; }
