@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package utils;
 
 import java.io.BufferedReader;
@@ -11,18 +7,16 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.function.Function;
 import models.*;
 
 public class FileManager {
-    
-   
-       
-
     private static final String USERS_FILE = "users.txt";
     private static final String STATIONS_FILE = "stations.txt";
     private static final String LINES_FILE = "lines.txt";
     private static final String TRAINS_FILE = "trains.txt";
     private static final String SCHEDULE_FILE = "schedule.txt";
+    private static final String TICKETS_FILE = "tickets.txt";
 
     public static ArrayList<User> users = new ArrayList<>();
     public static ArrayList<Station> stations = new ArrayList<>();
@@ -33,68 +27,84 @@ public class FileManager {
 
     public static void loadAll() {
         loadUsers();
-        loadSchedule();
         loadStations();
         loadLines();
         loadTrain();
+        loadSchedules();
+        loadTickets();
     }
 
     public static void saveAll() {
         saveUsers();
-        saveSchedule();
         saveStations();
         saveLines();
         saveTrain();
+        saveSchedules();
+        saveTickets();
     }
 
-    public static void saveUsers() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(USERS_FILE))) {
-            for (User u : users) {
-                writer.write(u.toFileString());
+    //---------- shared file helpers
+
+    private static <T> void save(String file, String label, ArrayList<T> list, Function<T, String> toText) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+            for (T item : list) {
+                writer.write(toText.apply(item));
                 writer.newLine();
             }
         } catch (IOException e) {
-            System.out.println("Error saving users: " + e.getMessage());
+            System.out.println("Error saving " + label + ": " + e.getMessage());
         }
     }
 
-    public static void loadUsers() {
-        users.clear();
-        File file = new File(USERS_FILE);
+    private static <T> void load(String file, String label, Function<String, T> parse,
+                                 ArrayList<T> list, Runnable createDefault) {
+        list.clear();
+        File source = new File(file);
 
-        if (!file.exists()) {
-            createDefaultUsers();
-            return;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) {
-                    continue;
-                }
-                String[] parts = line.split("\\|");
-                if (parts.length == 5) {
-                    String id = parts[0];
-                    String name = parts[1];
-                    String username = parts[2];
-                    String password = parts[3];
-                    String role = parts[4];
-
-                    if (role.equalsIgnoreCase("ADMIN")) {
-                        users.add(new Admin(id, name, username, password));
-                    } else if (role.equalsIgnoreCase("STAFF")) {
-                        users.add(new Staff(id, name, username, password));
+        if (source.exists()) {
+            try (BufferedReader reader = new BufferedReader(new FileReader(source))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (line.trim().isEmpty()) {
+                        continue;
+                    }
+                    T item = parse.apply(line);
+                    if (item != null) {
+                        list.add(item);
                     }
                 }
+            } catch (IOException e) {
+                System.out.println("Error loading " + label + ": " + e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println("Error loading users: " + e.getMessage());
         }
 
-        if (users.isEmpty()) {
-            createDefaultUsers();
+        if (list.isEmpty() && createDefault != null) {
+            createDefault.run();
         }
+    }
+
+    //---------- users
+
+    public static void loadUsers() {
+        load(USERS_FILE, "users", FileManager::parseUser, users, FileManager::createDefaultUsers);
+    }
+
+    public static void saveUsers() {
+        save(USERS_FILE, "users", users, User::toFileString);
+    }
+
+    private static User parseUser(String line) {
+        String[] parts = line.split("\\|");
+        if (parts.length != 5) {
+            return null;
+        }
+        if (parts[4].equalsIgnoreCase("ADMIN")) {
+            return new Admin(parts[0], parts[1], parts[2], parts[3]);
+        }
+        if (parts[4].equalsIgnoreCase("STAFF")) {
+            return new Staff(parts[0], parts[1], parts[2], parts[3]);
+        }
+        return null;
     }
 
     private static void createDefaultUsers() {
@@ -111,166 +121,74 @@ public class FileManager {
         }
         return null;
     }
-    
-    //---------------Station
 
-    public static void saveStations() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(STATIONS_FILE))) {
-            for (Station u : stations) {
-                writer.write(u.toFileString());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            System.out.println("Error saving stations: " + e.getMessage());
-        }
-    }
+    //---------- stations
 
     public static void loadStations() {
-        stations.clear();
-        File file = new File(STATIONS_FILE);
-
-        if (!file.exists()) {
-            createDefaultstation();
-            return;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                stations.add(Station.fromFileString(line));
-            }
-        } catch (IOException e) {
-            System.out.println("Error loading stations: " + e.getMessage());
-        }
-
-        if (stations.isEmpty()) {
-            createDefaultstation();
-        }
+        load(STATIONS_FILE, "stations", Station::fromFileString, stations, FileManager::createDefaultStation);
     }
 
-    private static void createDefaultstation() {
+    public static void saveStations() {
+        save(STATIONS_FILE, "stations", stations, Station::toFileString);
+    }
+
+    private static void createDefaultStation() {
         stations.add(new Station("000", "default", "yesItsInMars"));
         saveStations();
     }
- 
-    //---------------MetroLine
 
-    public static void saveLines() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(LINES_FILE))) {
-            for (MetroLine u : lines) {
-                writer.write(u.toFileString());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            System.out.println("Error saving metrolines: " + e.getMessage());
-        }
-    }
+    //---------- metro lines
 
     public static void loadLines() {
-        lines.clear();
-        File file = new File(LINES_FILE);
-
-        if (!file.exists()) {
-            createDefaultline();
-            return;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                lines.add(MetroLine.fromFileString(line));
-            }
-        } catch (IOException e) {
-            System.out.println("Error loading metrolines: " + e.getMessage());
-        }
-
-        if (lines.isEmpty()) {
-            createDefaultline();
-        }
+        load(LINES_FILE, "metrolines", line -> MetroLine.fromFileString(line, stations),
+                lines, FileManager::createDefaultLine);
     }
 
-    private static void createDefaultline() {
+    public static void saveLines() {
+        save(LINES_FILE, "metrolines", lines, MetroLine::toFileString);
+    }
+
+    private static void createDefaultLine() {
         lines.add(new MetroLine("000", "default", stations));
         saveLines();
     }
-    
-    //---------------train
 
-    public static void saveTrain() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(TRAINS_FILE))) {
-            for (Train u : trains) {
-                writer.write(u.toFileString());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            System.out.println("Error saving trains: " + e.getMessage());
-        }
-    }
+    //---------- trains
 
     public static void loadTrain() {
-        trains.clear();
-        File file = new File(TRAINS_FILE);
+        load(TRAINS_FILE, "trains", Train::fromFileString, trains, FileManager::createDefaultTrain);
+    }
 
-        if (!file.exists()) {
-            createDefaultTrain();
-            return;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                trains.add(Train.fromFileString(line));                    
-            }
-        } catch (IOException e) {
-            System.out.println("Error loading trains: " + e.getMessage());
-        }
-
-        if (trains.isEmpty()) {
-            createDefaultTrain();
-        }
+    public static void saveTrain() {
+        save(TRAINS_FILE, "trains", trains, Train::toFileString);
     }
 
     private static void createDefaultTrain() {
-        trains.add(new Train("000", 000, "Trash"));
+        trains.add(new Train("000", 0, "Trash"));
         saveTrain();
     }
-  
-    
-     //---------------TripSchedule
-   
-    public static void saveSchedule() {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(SCHEDULE_FILE))) {
-            for (TripSchedule t : schedules) {
-                writer.write(t.toFileString());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            System.out.println("Error saving schedules: " + e.getMessage());
-        }
+
+    //---------- schedules
+
+    public static void loadSchedules() {
+        load(SCHEDULE_FILE, "schedules", TripSchedule::fromFileString, schedules, null);
     }
 
- public static void loadSchedule() {
-        schedules.clear();
-        File file = new File(SCHEDULE_FILE);
-        if (!file.exists()) {
-            return;
-        }
-
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) {
-                    continue;
-                }
-                TripSchedule trip = TripSchedule.fromFileString(line);
-                if (trip != null) {
-                    schedules.add(trip);
-                }
-            }
-        } catch (IOException e) {
-            System.out.println("Error loading schedules: " + e.getMessage());
-        }
+    public static void saveSchedules() {
+        save(SCHEDULE_FILE, "schedules", schedules, TripSchedule::toFileString);
     }
+
+    //---------- tickets
+
+    public static void loadTickets() {
+        load(TICKETS_FILE, "tickets", Ticket::fromFileString, tickets, null);
+    }
+
+    public static void saveTickets() {
+        save(TICKETS_FILE, "tickets", tickets, Ticket::toFileString);
+    }
+
+    //---------- checks
 
     public static boolean hasScheduleConflict(TripSchedule newTrip) {
         for (TripSchedule existing : schedules) {
@@ -283,6 +201,4 @@ public class FileManager {
         }
         return false;
     }
-
 }
- 

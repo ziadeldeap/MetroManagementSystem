@@ -1,123 +1,91 @@
 package gui.AdminPanels;
 
-import java.awt.GridLayout;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
+import gui.Dialogs;
+import javax.swing.*;
 import models.Train;
 import utils.FileManager;
 
-public class TrainsPanel extends JPanel{
-    
+public class TrainsPanel extends JPanel {
     JButton recordTrainsButton = new JButton("Record a train");
     JButton updateTrainsButton = new JButton("Update a train");
-    
-    public TrainsPanel(){
-        this.add(recordTrainsButton);
-        this.add(updateTrainsButton);
-        
+
+    public TrainsPanel() {
+        add(recordTrainsButton);
+        add(updateTrainsButton);
+
         recordTrainsButton.addActionListener(e -> recordTrain());
         updateTrainsButton.addActionListener(e -> updateTrain());
     }
-    
-    private void recordTrain(){
+
+    private int indexOfTrain(String trainId) {
+        for (int i = 0; i < FileManager.trains.size(); i++) {
+            if (FileManager.trains.get(i).getTrainId().contentEquals(trainId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void recordTrain() {
         FileManager.loadTrain();
 
-        JTextField Id = new JTextField();
-        JTextField capacity = new JTextField();
-        JTextField serviceStatus = new JTextField();
-
-        JPanel recordTrainPanel = new JPanel(new GridLayout(0, 1, 5, 5));
-        recordTrainPanel.add(new JLabel("train's Id:"));
-        recordTrainPanel.add(Id);
-        recordTrainPanel.add(new JLabel("train's capacity:"));
-        recordTrainPanel.add(capacity);
-        recordTrainPanel.add(new JLabel("train's service status:"));
-        recordTrainPanel.add(serviceStatus);
-
-        int result = JOptionPane.showConfirmDialog(this, recordTrainPanel, 
-                "record train",JOptionPane.OK_CANCEL_OPTION);
-
-        if (result == JOptionPane.OK_OPTION) {
-            String newId = Id.getText().trim();
-            String newCapacity = capacity.getText().trim();
-            String newServiceStatus = serviceStatus.getText().trim();
-
-            if (newCapacity.isEmpty() || newId.isEmpty() || newServiceStatus.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "all fields must be filled", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            Train train = new Train(newId, Integer.parseInt(newCapacity), newServiceStatus);
-            FileManager.trains.add(train);
+        JTextField Id = new JTextField(), capacity = new JTextField(), serviceStatus = new JTextField();
+        if (!Dialogs.form(this, "record train", "train's Id:", Id, "train's capacity:", capacity,
+                "train's service status:", serviceStatus)) {
+            FileManager.saveTrain();
+            return;
         }
-        
+
+        String newId = Id.getText().trim(), newCapacity = capacity.getText().trim();
+        String newServiceStatus = serviceStatus.getText().trim();
+        if (newCapacity.isEmpty() || newId.isEmpty() || newServiceStatus.isEmpty()) {
+            Dialogs.error(this, "all fields must be filled");
+            return;
+        }
+
+        FileManager.trains.add(new Train(newId, Integer.parseInt(newCapacity), newServiceStatus));
         FileManager.saveTrain();
     }
-    private void updateTrain(){
+
+    private void updateTrain() {
         FileManager.loadTrain();
 
         JTextField Id = new JTextField();
-        JTextField capacity = new JTextField();
-        JTextField serviceStatus = new JTextField();
+        if (!Dialogs.form(this, "update train", "The ID of the train you want to update:", Id)) return;
 
-        JPanel updateTrainPanel = new JPanel(new GridLayout(0, 1, 5, 5));
-        updateTrainPanel.add(new JLabel("The ID of the train you want to update:"));
-        updateTrainPanel.add(Id);
-        
-        int result = JOptionPane.showConfirmDialog(this, updateTrainPanel, 
-            "update train",JOptionPane.OK_CANCEL_OPTION);
-        
-        if (result == JOptionPane.OK_OPTION){
-            String inputId = Id.getText().trim();
-            
-            if (inputId.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "an Id must be entered", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            
-            if(null == Train.findTrainById(FileManager.trains, inputId)){
-                JOptionPane.showMessageDialog(this, "Id not found", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            
-            int pos = 0;
-            for(Train u : FileManager.trains){
-                if(u.getTrainId().contentEquals(inputId)){
-                    
-                    updateTrainPanel = new JPanel(new GridLayout(0, 1, 5, 5));
-                    updateTrainPanel.add(new JLabel("Enter new capacity:"));
-                    updateTrainPanel.add(capacity);
-                    updateTrainPanel.add(new JLabel("Enter new service status:"));
-                    updateTrainPanel.add(serviceStatus);
-                    
-                    capacity.setText(Integer.toString(u.getCapacity()));
-                    serviceStatus.setText(u.getServiceStatus());
-                    
-                    result = JOptionPane.showConfirmDialog(this, updateTrainPanel, 
-                            "new train info",JOptionPane.OK_CANCEL_OPTION);
-                    
-                    if (result == JOptionPane.OK_OPTION) {
-            
-                        String newCapacity = capacity.getText().trim();
-                        String newserviceStatus = serviceStatus.getText().trim();
-
-                        if (newCapacity.isEmpty() || newserviceStatus.isEmpty()) {
-                            JOptionPane.showMessageDialog(this, "one or more fields are empty", "Error", 
-                                    JOptionPane.ERROR_MESSAGE);
-                            return;
-                        }
-
-                        Train train = new Train(inputId, Integer.parseInt(newCapacity), newserviceStatus);
-                        FileManager.trains.set(pos,train);
-                        break;
-                    }
-                }
-                pos++;
-            }
-            FileManager.saveTrain();
+        String inputId = Id.getText().trim();
+        if (inputId.isEmpty()) {
+            Dialogs.error(this, "an Id must be entered");
+            return;
         }
+        if (null == Train.findTrainById(FileManager.trains, inputId)) {
+            Dialogs.error(this, "Id not found");
+            return;
+        }
+
+        int pos = indexOfTrain(inputId);
+        if (pos < 0) {
+            FileManager.saveTrain();
+            return;
+        }
+
+        Train train = FileManager.trains.get(pos);
+        JTextField capacity = new JTextField(Integer.toString(train.getCapacity()));
+        JTextField serviceStatus = new JTextField(train.getServiceStatus());
+        if (!Dialogs.form(this, "new train info", "Enter new capacity:", capacity,
+                "Enter new service status:", serviceStatus)) {
+            FileManager.saveTrain();
+            return;
+        }
+
+        String newCapacity = capacity.getText().trim();
+        String newServiceStatus = serviceStatus.getText().trim();
+        if (newCapacity.isEmpty() || newServiceStatus.isEmpty()) {
+            Dialogs.error(this, "one or more fields are empty");
+            return;
+        }
+
+        FileManager.trains.set(pos, new Train(inputId, Integer.parseInt(newCapacity), newServiceStatus));
+        FileManager.saveTrain();
     }
 }
