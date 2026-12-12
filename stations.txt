@@ -83,5 +83,8 @@ ST081|Tawfikia|Greater Cairo
 ST082|Wadi El-Nile|Greater Cairo
 ST083|Gamat El-Dowal|Greater Cairo
 ST084|Boulaq El-Dakrour|Greater Cairo
+<<<<<<< HEAD
 
 >>>>>>> 5b37f5f (update admin dashboard and metro lines)
+=======
+>>>>>>> be2a35d (gui: working 3)
