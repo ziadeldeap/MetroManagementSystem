@@ -1,244 +1,379 @@
+
 package gui.AdminPanels;
+
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.*;
+import javax.swing.table.*;
 import java.awt.*;
 
-
-import gui.Dialogs;
-import javax.swing.*;
 import models.Train;
 import utils.FileManager;
-import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
-public class TrainsPanel extends JPanel{
-    //Colors:-
-private final Color HEADER_COLOR = Color.decode("#702D45");
-private final Color SIDEBAR_COLOR = Color.decode("#243D63");
 
-private final Color PRIMARY_BUTTON_COLOR = Color.decode("#243D63");
-private final Color SECONDARY_BUTTON_COLOR = Color.decode("#E99542");
+public class TrainsPanel extends JPanel {
 
-private final Color BACKGROUND_COLOR = Color.decode("#F2EEE8");
-private final Color PANEL_COLOR = Color.decode("#FFFFFF");
+    // Colors
+    private final Color HEADER = Color.decode("#702D45");
+    private final Color NAVY = Color.decode("#243D63");
+    private final Color ORANGE = Color.decode("#E99542");
+    private final Color BG = Color.decode("#F2EEE8");
+    private final Color WHITE = Color.WHITE;
+    private final Color TEXT = Color.decode("#34343B");
+    private final Color GRAY = Color.decode("#777777");
 
-private final Color PRIMARY_TEXT_COLOR = Color.decode("#34343B");
-private final Color SECONDARY_TEXT_COLOR = Color.decode("#777777");
+    private JTextField idField, capacityField, searchField;
+    private JComboBox<String> statusBox;
+    private JButton addButton, updateButton, deleteButton, clearButton;
+    private JTable trainTable;
+    private DefaultTableModel model;
+    private TableRowSorter<DefaultTableModel> sorter;
 
+    public TrainsPanel() {
+        setLayout(new BorderLayout(0, 20));
+        setBackground(BG);
+        setBorder(new EmptyBorder(20, 25, 20, 25));
 
-private JTextField idfield;
-private JTextField capacityfield;
-private JComboBox statusBox;
-private JTable trainTable;
-private DefaultTableModel tableModel;
-    public TrainsPanel (){
-        setLayout(new BorderLayout());
-        setBackground(BACKGROUND_COLOR);
-        setLayout(new BorderLayout());
-       
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        header.setBackground(new Color(112,45,69));
+        createHeader();
+        createContent();
+        loadTable();
+
+        addButton.addActionListener(e -> addTrain());
+        updateButton.addActionListener(e -> updateTrain());
+        deleteButton.addActionListener(e -> deleteTrain());
+        clearButton.addActionListener(e -> clearFields());
+
+        trainTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) fillFields();
+        });
+    }
+
+    // Header
+    private void createHeader() {
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(HEADER);
+        header.setBorder(new EmptyBorder(20, 25, 20, 25));
+
         JLabel title = new JLabel("Train Management");
-        title.setFont(new Font("Arial",Font.BOLD,26));
-        title.setForeground(Color.WHITE);
-        
-        header.add(title);
-        add(header , BorderLayout.NORTH);
-        
-        JPanel form = new JPanel();
-        form.setBackground(Color.white);
-        
-        JLabel id= new JLabel("Train ID");
-        idfield = new JTextField();
-        
-        JLabel capacity = new JLabel("Capacity");
-        capacityfield = new JTextField();
-        
-        JLabel status = new JLabel (" Service Status");
-        statusBox = new JComboBox<>(new String[]{"Active","Maintenance"});
-        
-        JButton addButton = new JButton ("Add Train");
-        JButton updateButton = new JButton("Update");
-        JButton deleteButton = new JButton("Delete");
-        addButton.setBackground(PRIMARY_BUTTON_COLOR);
-        addButton.setForeground(Color.white);
-        updateButton.setBackground(SECONDARY_BUTTON_COLOR);
-        deleteButton.setBackground(SECONDARY_BUTTON_COLOR);
-        
-        Font labelFont = new Font ("Arial" , Font.BOLD , 18);
-        Font fieldFont = new Font ("Arial" , Font.PLAIN , 15);
-        id.setFont(labelFont);
-        capacity.setFont(labelFont);
-        status.setFont(labelFont);
-        idfield.setFont(fieldFont);
-        capacityfield.setFont(fieldFont);
-        
-        
-        form.setLayout(null);
-        id.setBounds(20, 20, 100, 30);
-        idfield.setBounds(130, 20, 180, 30);
-        capacity.setBounds(20, 70, 100, 30);
-        capacityfield.setBounds(130, 70, 180, 30);
-        status.setBounds(20, 120, 150, 30);
-        statusBox.setBounds(180, 120, 180, 30);
-        addButton.setBounds(80, 160, 100, 35);
-        updateButton.setBounds(200, 160, 100, 35);
-        deleteButton.setBounds(320,160,100,35);
-        
-        //TABLE:-
-        String[] columns = {"Train ID","Capacity","Service Status"};
-        tableModel = new DefaultTableModel(columns , 0);
-        trainTable = new JTable(tableModel);
-        trainTable.getSelectionModel().addListSelectionListener(e->{
-            if(!e.getValueIsAdjusting()){
-                int selectedRow = trainTable.getSelectedRow();
-                if(selectedRow!=-1){
-                    idfield.setText(tableModel.getValueAt(selectedRow, 0).toString());
-                    capacityfield.setText(tableModel.getValueAt(selectedRow , 1).toString());
-                    statusBox.setSelectedItem(tableModel.getValueAt(selectedRow,2).toString());
-                }
+        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        title.setForeground(WHITE);
+
+        JLabel subtitle = new JLabel("Manage metro trains");
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitle.setForeground(new Color(230, 220, 220));
+
+        JPanel text = new JPanel();
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+        text.setBackground(HEADER);
+        text.add(title);
+        text.add(Box.createVerticalStrut(5));
+        text.add(subtitle);
+
+        header.add(text, BorderLayout.WEST);
+        add(header, BorderLayout.NORTH);
+    }
+
+    // Main Content
+    private void createContent() {
+        JPanel main = new JPanel(new BorderLayout(0, 20));
+        main.setBackground(BG);
+        main.add(createForm(), BorderLayout.NORTH);
+        main.add(createTable(), BorderLayout.CENTER);
+        add(main, BorderLayout.CENTER);
+    }
+
+    // Panel Style
+    private JPanel createPanel() {
+        JPanel panel = new JPanel(new BorderLayout(0, 15));
+        panel.setBackground(WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(225, 220, 215)),
+                new EmptyBorder(20, 20, 20, 20)));
+        return panel;
+    }
+
+    // Input Group
+    private JPanel input(String title, JComponent field) {
+        JPanel panel = new JPanel(new BorderLayout(0, 7));
+        panel.setBackground(WHITE);
+
+        JLabel label = new JLabel(title);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        label.setForeground(GRAY);
+
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        field.setPreferredSize(new Dimension(150, 35));
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(215, 210, 205)),
+                new EmptyBorder(5, 10, 5, 10)));
+
+        panel.add(label, BorderLayout.NORTH);
+        panel.add(field, BorderLayout.CENTER);
+        return panel;
+    }
+
+    // Button
+    private JButton button(String title, Color color) {
+        JButton b = new JButton(title);
+        b.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        b.setForeground(WHITE);
+        b.setBackground(color);
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+        b.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        b.setPreferredSize(new Dimension(125, 38));
+        return b;
+    }
+
+    // Form
+    private JPanel createForm() {
+        JPanel form = createPanel();
+
+        JLabel title = new JLabel("Train Information");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setForeground(TEXT);
+
+        JPanel fields = new JPanel(new GridLayout(2, 2, 15, 12));
+        fields.setBackground(WHITE);
+
+        idField = new JTextField();
+        capacityField = new JTextField();
+        statusBox = new JComboBox<>(new String[]{"Active", "Maintenance"});
+
+        fields.add(input("Train ID", idField));
+        fields.add(input("Capacity", capacityField));
+        fields.add(input("Service Status", statusBox));
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        buttons.setBackground(WHITE);
+
+        addButton = button("Add Train", NAVY);
+        updateButton = button("Update", ORANGE);
+        deleteButton = button("Delete", HEADER);
+        clearButton = button("Clear", NAVY);
+
+        buttons.add(addButton);
+        buttons.add(updateButton);
+        buttons.add(deleteButton);
+        buttons.add(clearButton);
+
+        JPanel center = new JPanel(new BorderLayout(0, 15));
+        center.setBackground(WHITE);
+        center.add(fields, BorderLayout.CENTER);
+        center.add(buttons, BorderLayout.SOUTH);
+
+        form.add(title, BorderLayout.NORTH);
+        form.add(center, BorderLayout.CENTER);
+        return form;
+    }
+
+    // Table
+    private JPanel createTable() {
+        JPanel panel = createPanel();
+
+        JLabel title = new JLabel("All Trains");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        title.setForeground(TEXT);
+
+        searchField = new JTextField();
+        searchField.setPreferredSize(new Dimension(220, 35));
+        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+
+        model = new DefaultTableModel(
+                new String[]{"Train ID", "Capacity", "Service Status"}, 0) {
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
+        };
+
+        trainTable = new JTable(model);
+        trainTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        trainTable.setRowHeight(35);
+        trainTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        trainTable.setShowGrid(false);
+        trainTable.setIntercellSpacing(new Dimension(0, 0));
+        trainTable.setBackground(WHITE);
+        trainTable.setForeground(TEXT);
+        trainTable.setSelectionBackground(new Color(230, 220, 220));
+        trainTable.setSelectionForeground(TEXT);
+        trainTable.setFillsViewportHeight(true);
+
+        trainTable.getTableHeader().setPreferredSize(new Dimension(0, 40));
+        trainTable.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable t, Object v, boolean s, boolean f, int r, int c) {
+                JLabel l = (JLabel) super.getTableCellRendererComponent(
+                        t, v, s, f, r, c);
+                l.setBackground(NAVY);
+                l.setForeground(WHITE);
+                l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+                l.setHorizontalAlignment(SwingConstants.CENTER);
+                l.setOpaque(true);
+                return l;
             }
         });
-        JScrollPane scrollPane = new JScrollPane(trainTable);
-        add(scrollPane,BorderLayout.SOUTH);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder(0,0,0,0));
-        //CALL:-
-        TrainTable();
-        
-       
-        
-        form.add(id);
-        form.add(idfield);
-        form.add(capacity);
-        form.add(capacityfield);
-        form.add(status);
-        form.add(statusBox);
-        form.add(addButton);
-        form.add(updateButton);
-        form.add(deleteButton);
-        
-        add(form,BorderLayout.CENTER);
-        addButton.addActionListener(e->recordTrain());
-        updateButton.addActionListener(e->updateTrain());
-        deleteButton.addActionListener(e->deleteTrain());
+
+        sorter = new TableRowSorter<>(model);
+        trainTable.setRowSorter(sorter);
+
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            private void filter() {
+                String s = searchField.getText().trim();
+                sorter.setRowFilter(s.isEmpty() ? null :
+                        RowFilter.regexFilter(
+                                "(?i)" + java.util.regex.Pattern.quote(s)));
+            }
+
+            public void insertUpdate(DocumentEvent e) { filter(); }
+            public void removeUpdate(DocumentEvent e) { filter(); }
+            public void changedUpdate(DocumentEvent e) { filter(); }
+        });
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBackground(WHITE);
+        top.add(title, BorderLayout.WEST);
+        top.add(searchField, BorderLayout.EAST);
+
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(new JScrollPane(trainTable), BorderLayout.CENTER);
+        return panel;
     }
-    
-    private void recordTrain(){
-        String id =idfield.getText().trim();
-        String capacityText = capacityfield.getText().trim();
-        String status = statusBox.getSelectedItem().toString();
-        
-        //Check Empty Fields:-
-        if(id.isEmpty()||capacityText.isEmpty()){
-            JOptionPane.showMessageDialog(this,"Please Fill all fields!");
-            return;
-        }
-        
-        try{
-            int capacity = Integer.parseInt(capacityText);
-            //check capacity:-
-            if(capacity<=0){
-                JOptionPane.showMessageDialog(this,"Cabacity must be Greater than zero!");
-                return;
-            }
-            //check duplicate id:-
-            if(Train.findTrainById(FileManager.trains, id)!= null){
-                JOptionPane.showMessageDialog(this,"Train ID already exist!");
-                return;
-            }
-            //create new train:-
-            Train train = new Train(id,capacity,status);
-            //add train to list:-
-            FileManager.trains.add(train);
-            //sace data:-
-            FileManager.saveTrain();
-            JOptionPane.showMessageDialog(this,"Train added successfully!");
-            //update the Table:-
-            TrainTable();
-            //clear fields:-
-            idfield.setText("");
-            capacityfield.setText("");
-            statusBox.setSelectedIndex(0);
-        }
-        catch(NumberFormatException e){
-            JOptionPane.showMessageDialog(this,"Capacity Must ba a valid number!");
-        } 
+
+    // Load Table
+    private void loadTable() {
+        model.setRowCount(0);
+        for (Train t : FileManager.trains)
+            model.addRow(new Object[]{
+                t.getTrainId(), t.getCapacity(), t.getServiceStatus()
+            });
     }
-    
-    private void updateTrain(){
-        String id = idfield.getText().trim();
-        String capacityText = capacityfield.getText().trim();
-        String status = statusBox.getSelectedItem().toString();
-        
-        //check empty fields:-
-        if(id.isEmpty()||capacityText.isEmpty()){
-            JOptionPane.showMessageDialog(this, "Please fill all fields!");
-            return;
-        }
-        try{
-            int capacity = Integer.parseInt(capacityText);
-            //check capacity:-
-            if(capacity<=0){
-                JOptionPane.showMessageDialog(this,"Capacity must be greater than zero!");
-                return;
-            }
-            //search the train:-
-            Train train = Train.findTrainById(FileManager.trains , id);
-            if(train==null){
-                JOptionPane.showMessageDialog(this,"Train does not exist!");
-                return;
-            }
-            //update the train details:-
-            train.updateTrainDetails(capacity, status);
-            //save data:-
-            FileManager.saveTrain();
-            JOptionPane.showMessageDialog(this, "Train Updated successfully!");
-            //update the Table:-
-            TrainTable();
-            //clear fields:-
-            idfield.setText("");
-            capacityfield.setText("");
-            statusBox.setSelectedIndex(0);
-        }
-        catch(NumberFormatException e){
-            JOptionPane.showMessageDialog(this, "Capacity must be a valid nimber!");
-        }
-        }
-    private void deleteTrain(){
-        String id = idfield.getText().trim();
-        //check empty id:-
-        if(id.isEmpty()){
-            JOptionPane.showMessageDialog(this,"Please Enter the ID!");
-            return;
-        }
-        //search train:-
-        Train train = Train.findTrainById(FileManager.trains , id);
-        if(train==null){
-            JOptionPane.showMessageDialog(this, "Train does not exist!");
-            return;
-        }
-        //make sure:-
-        int choice = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete this train?","confirm Delete",JOptionPane.YES_NO_OPTION);
-        if(choice==JOptionPane.YES_NO_OPTION){
-            FileManager.trains.remove(train);
-            FileManager.saveTrain();
-            JOptionPane.showMessageDialog(this,"Train Deleted successfully!");
-            //update the Table:-
-            TrainTable();
-            //set fields:-
-            idfield.setText("");
-            capacityfield.setText("");
-            statusBox.setSelectedIndex(0);
+
+    // Clear Fields
+    private void clearFields() {
+        idField.setText("");
+        capacityField.setText("");
+        statusBox.setSelectedIndex(0);
+        trainTable.clearSelection();
+    }
+
+    // Validate Capacity
+    private Integer getCapacity() {
+        try {
+            int capacity = Integer.parseInt(capacityField.getText().trim());
+            if (capacity <= 0) throw new NumberFormatException();
+            return capacity;
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Capacity must be a valid number greater than zero!",
+                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            return null;
         }
     }
-    private void TrainTable(){
-        tableModel.setRowCount(0);
-        for(Train train :FileManager.trains){
-            Object[]row = {
-                train.getTrainId(),
-                train.getCapacity(),
-                train.getServiceStatus()
-            };
-            tableModel.addRow(row);
-        }
+
+    // Messages
+    private void message(String text, String title, int type) {
+        JOptionPane.showMessageDialog(this, text, title, type);
     }
-    
+
+    // Add Train
+    private void addTrain() {
+        String id = idField.getText().trim();
+
+        if (id.isEmpty() || capacityField.getText().trim().isEmpty()) {
+            message("Please fill in all fields!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Integer capacity = getCapacity();
+        if (capacity == null) return;
+
+        if (Train.findTrainById(FileManager.trains, id) != null) {
+            message("Train ID already exists!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        FileManager.trains.add(new Train(id, capacity,
+                statusBox.getSelectedItem().toString()));
+
+        saveAndRefresh();
+        message("Train added successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // Update Train
+    private void updateTrain() {
+        String id = idField.getText().trim();
+
+        if (id.isEmpty() || capacityField.getText().trim().isEmpty()) {
+            message("Please select a train and fill in all fields!",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Integer capacity = getCapacity();
+        if (capacity == null) return;
+
+        Train train = Train.findTrainById(FileManager.trains, id);
+
+        if (train == null) {
+            message("Train ID not found!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (JOptionPane.showConfirmDialog(this,
+                "Are you sure you want to update this train?",
+                "Confirm Update", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
+            return;
+
+        train.updateTrainDetails(capacity, statusBox.getSelectedItem().toString());
+        saveAndRefresh();
+        message("Train updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // Delete Train
+    private void deleteTrain() {
+        String id = idField.getText().trim();
+
+        if (id.isEmpty()) {
+            message("Please select a train to delete!",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Train train = Train.findTrainById(FileManager.trains, id);
+
+        if (train == null) {
+            message("Train ID not found!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (JOptionPane.showConfirmDialog(this,
+                "Are you sure you want to delete train: " + id + "?",
+                "Confirm Delete", JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION)
+            return;
+
+        FileManager.trains.remove(train);
+        saveAndRefresh();
+        message("Train deleted successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // Save and Refresh
+    private void saveAndRefresh() {
+        FileManager.saveTrain();
+        loadTable();
+        clearFields();
+    }
+
+    // Select Table Row
+    private void fillFields() {
+        int row = trainTable.getSelectedRow();
+        if (row == -1) return;
+
+        row = trainTable.convertRowIndexToModel(row);
+
+        idField.setText(model.getValueAt(row, 0).toString());
+        capacityField.setText(model.getValueAt(row, 1).toString());
+        statusBox.setSelectedItem(model.getValueAt(row, 2).toString());
+    }
 }
