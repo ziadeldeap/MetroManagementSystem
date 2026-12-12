@@ -125,7 +125,7 @@ public class AdminDashboard {
     }
 
     private void logoutAction() {
-        new LoginFrame();
+        new LoginFrame().setVisible(true);;
         frame.dispose();
     }
 }
