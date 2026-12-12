@@ -125,7 +125,12 @@ public class FileManager {
     //---------- stations
 
     public static void loadStations() {
-        load(STATIONS_FILE, "stations", Station::fromFileString, stations, FileManager::createDefaultStation);
+        System.out.println("load called");
+        load(STATIONS_FILE, "stations", Station::fromFileString, stations, null);
+        if(stations.isEmpty()||(stations.size()==1&&stations.get(0).getStationId().equals("000"))){
+            stations.clear();
+            createDefaultStation();
+        }
     }
 
     public static void saveStations() {
@@ -133,8 +138,143 @@ public class FileManager {
     }
 
     private static void createDefaultStation() {
-        stations.add(new Station("000", "default", "yesItsInMars"));
+        System.out.println("create called");
+
+        stations.clear();
+
+     // Line 1: Helwan to New El Marg
+        String[] line1 = {
+           "Helwan",
+            "Ain Helwan",
+            "Helwan University",
+            "Wadi Hof",
+            "Hadayek Helwan",
+            "El Maasara",
+            "Tora El Asmant",
+            "Kotsika",
+            "Tora El Balad",
+            "Maadi Barracks",
+            "Maadi",
+            "Hadayek El Maadi",
+            "Dar El Salam",
+            "El Zahraa",
+            "Mar Girgis",
+            "El Malek El Saleh",
+            "Sayeda Zeinab",
+            "Saad Zaghloul",
+            "Sadat",
+            "Gamal Abdel Nasser",
+            "Ahmed Orabi",
+            "Al Shohadaa",
+            "Ghamra",
+            "El Demerdash",
+            "Manshiet El Sadr",
+            "Kobri El Qobba",
+            "Hammamat El Qobba",
+            "Saray El Qobba",
+            "Hadayek El Zeitoun",
+            "Helmiet El Zeitoun",
+            "El Matareya",
+            "Ain Shams",
+            "Ezbet El Nakhl",
+            "El Marg",
+            "New El Marg"
+        };
+
+        for (String name : line1) {
+            addStationIfMissing(name);
+        }
+
+        // Line 2: Shubra El Kheima to El Mounib
+        String[] line2 = {
+            "Shubra El Kheima",
+            "Faculty of Agriculture",
+            "El Mazallat",
+            "Khalafawy",
+            "Saint Teresa",
+            "Rod El Farag",
+            "Massara",
+            "Al Shohadaa",
+            "Attaba",
+            "Mohamed Naguib",
+            "Sadat",
+            "Opera",
+            "Dokki",
+            "El Bohouth",
+            "Cairo University",
+            "Faisal",
+            "Giza",
+            "Omm El-Masryeen",
+            "Sakiat Mekki",
+            "El Mounib"
+        };
+
+        for (String name : line2) {
+            addStationIfMissing(name);
+        }
+     // Line 3: Adly Mansour to Kit Kat
+        String[] line3 = {
+            "Adly Mansour",
+            "El Haykestep",
+            "Omar Ibn El-Khattab",
+            "Qubaa",
+            "Hesham Barakat",
+            "El-Nozha",
+            "Nadi El-Shams",
+            "Alf Maskan",
+            "Heliopolis",
+            "Haroun",
+            "Al-Ahram",
+            "Koleyet El-Banat",
+            "Stadium",
+            "Fair Zone",
+            "Abbassia",
+            "Abdou Pasha",
+            "El Geish",
+            "Bab El Shaaria",
+            "Attaba",
+            "Gamal Abdel Nasser",
+            "Maspero",
+            "Safaa Hegazy",
+            "Kit Kat",
+            "Sudan",
+            "Imbaba",
+            "El-Bohy",
+            "El-Qawmia",
+            "Ring Road",
+            "Rod El-Farag Corridor",
+            "Tawfikia",
+            "Wadi El-Nile",
+            "Gamat El-Dowal",
+            "Boulaq El-Dakrour",
+            "Cairo University"
+        };
+
+        for (String name : line3) {
+            addStationIfMissing(name);
+        }
         saveStations();
+    }
+    private static Station getStationByName(String name){
+        for(Station station : stations){
+            if(station.getName().equalsIgnoreCase(name)){
+                return station;
+            }
+        }
+        return null;
+    }
+
+    private static void addStationIfMissing(String name) {
+
+        for (Station s : stations) {
+            if (s.getName().equalsIgnoreCase(name)) {
+                return;
+            }
+        }
+
+        String id = String.format("ST%03d", stations.size() + 1);
+
+        stations.add(new Station(id, name, "Greater Cairo"));
     }
 
     //---------- metro lines
@@ -149,7 +289,173 @@ public class FileManager {
     }
 
     private static void createDefaultLine() {
-        lines.add(new MetroLine("000", "default", stations));
+        lines.clear();
+        MetroLine line1 = new MetroLine("L1","Line 1");
+        String[] line1Names = {
+            "Helwan",
+            "Ain Helwan",
+            "Helwan University",
+            "Wadi Hof",
+            "Hadayek Helwan",
+            "El Maasara",
+            "Tora El Asmant",
+            "Kotsika",
+            "Tora El Balad",
+            "Maadi Barracks",
+            "Maadi",
+            "Hadayek El Maadi",
+            "Dar El Salam",
+            "El Zahraa",
+            "Mar Girgis",
+            "El Malek El Saleh",
+            "Sayeda Zeinab",
+            "Saad Zaghloul",
+            "Sadat",
+            "Gamal Abdel Nasser",
+            "Ahmed Orabi",
+            "Al Shohadaa",
+            "Ghamra",
+            "El Demerdash",
+            "Manshiet El Sadr",
+            "Kobri El Qobba",
+            "Hammamat El Qobba",
+            "Saray El Qobba",
+            "Hadayek El Zeitoun",
+            "Helmiet El Zeitoun",
+            "El Matareya",
+            "Ain Shams",
+            "Ezbet El Nakhl",
+            "El Marg",
+            "New El Marg"
+        };
+        for(String name : line1Names){
+            Station station = getStationByName(name);
+            if(station!=null){
+                line1.addStation(station);
+            }
+            else{
+                System.out.println("Station Not Found:"+name);
+            }
+        }
+        lines.add(line1);
+        MetroLine line2 = new MetroLine("L2","Line 2");
+        String[] line2Names={
+            "Shubra El Kheima",
+            "Faculty of Agriculture",
+            "El Mazallat",
+            "Khalafawy",
+            "Saint Teresa",
+            "Rod El Farag",
+            "Massara",
+            "Al Shohadaa",
+            "Attaba",
+            "Mohamed Naguib",
+            "Sadat",
+            "Opera",
+            "Dokki",
+            "El Bohouth",
+            "Cairo University",
+            "Faisal",
+            "Giza",
+            "Omm El-Masryeen",
+            "Sakiat Mekki",
+            "El Mounib"
+        };
+        for(String name : line2Names){
+            Station station = getStationByName(name);
+            if(station!=null){
+                line2.addStation(station);
+            }
+            else{
+                System.out.println("Station not found"+name);
+            }
+        }
+        lines.add(line2);
+        MetroLine line3 = new MetroLine("L3","Line 3");
+        String[] line3Names ={
+            "Adly Mansour",
+            "El Haykestep",
+            "Omar Ibn El-Khattab",
+            "Qubaa",
+            "Hesham Barakat",
+            "El-Nozha",
+            "Nadi El-Shams",
+            "Alf Maskan",
+            "Heliopolis",
+            "Haroun",
+            "Al-Ahram",
+            "Koleyet El-Banat",
+            "Stadium",
+            "Fair Zone",
+            "Abbassia",
+            "Abdou Pasha",
+            "El Geish",
+            "Bab El Shaaria",
+            "Attaba",
+            "Gamal Abdel Nasser",
+            "Maspero",
+            "Safaa Hegazy",
+            "Kit Kat"
+        };
+         for(String name : line3Names){
+            Station station = getStationByName(name);
+            if(station!=null){
+                line3.addStation(station);
+            }
+            else{
+                System.out.println("Station not found"+name);
+            }
+        }
+        
+        
+        ArrayList<Station> branch1 = new ArrayList<>();
+
+        String[] branch1Names = {
+            "Kit Kat",
+            "Sudan",
+            "Imbaba",
+            "El-Bohy",
+            "El-Qawmia",
+            "Ring Road",
+            "Rod El-Farag Corridor"
+        };
+
+        for (String name : branch1Names) {
+            Station station = getStationByName(name);
+
+            if (station != null) {
+                branch1.add(station);
+            } else {
+                System.out.println("Station not found: " + name);
+            }
+        }
+        line3.addBranch(branch1);
+        
+        ArrayList<Station> branch2 = new ArrayList<>();
+
+        String[] branch2Names = {
+            "Kit Kat",
+            "Tawfikia",
+            "Wadi El-Nile",
+            "Gamat El-Dowal",
+            "Boulaq El-Dakrour",
+            "Cairo University"
+        };
+
+        for (String name : branch2Names) {
+            Station station = getStationByName(name);
+
+            if (station != null) {
+                branch2.add(station);
+            } else {
+                System.out.println("Station not found: " + name);
+            }
+        }
+
+        line3.addBranch(branch2);
+
+        
+        lines.add(line3);
         saveLines();
     }
 
