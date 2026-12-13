@@ -12,7 +12,7 @@ import javax.swing.border.EmptyBorder;
 import models.User;
 import utils.FileManager;
 
-public class AdminProfilePanel extends JPanel {
+public class ProfilePanel extends JPanel {
     
     /*-------> Colors <-------*/
     private static final Color HEADER = Color.decode("#702D45");
@@ -29,7 +29,7 @@ public class AdminProfilePanel extends JPanel {
     private final JPasswordField passwordField = new JPasswordField();
     private JButton modifyButton = new JButton("Modify");
 
-    public AdminProfilePanel(User user) {
+    public ProfilePanel(User user) {
         setLayout(new BorderLayout(0, 20));
         setBackground(BACKGROUND);
         setBorder(new EmptyBorder(20, 25, 20, 25));
