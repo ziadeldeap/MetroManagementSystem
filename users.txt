@@ -1,2 +1,0 @@
-A1|System Admin|admin|123|ADMIN
-S1|Metro Staff|zezo|123|STAFF
